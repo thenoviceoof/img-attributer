@@ -110,7 +110,7 @@ fn main() {
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = PathBuf::from(&directory).canonicalize().unwrap();
+        let mut new_filepath = std::path::absolute(&directory).unwrap();
         // Fail if there's no parent.
         assert_eq!(true, new_filepath.pop());
         new_filepath.push(&new_directory);
@@ -126,7 +126,7 @@ fn main() {
     for (filepath, model) in file_model_map {
         let new_directory = model_directory_map.get(&model).unwrap();
         let org_filepath = if symlink_absolute {
-            PathBuf::from(&filepath).canonicalize().unwrap()
+            std::path::absolute(&filepath).unwrap()
         } else {
             let mut buf = PathBuf::from("..");
             buf.push(&directory.file_name().unwrap());
@@ -134,7 +134,7 @@ fn main() {
             buf
         };
 
-        let mut new_filepath = PathBuf::from(&directory).canonicalize().unwrap();
+        let mut new_filepath = std::path::absolute(&directory).unwrap();
         // Pop off the current directory.
         assert_eq!(true, new_filepath.pop());
         new_filepath.push(&new_directory);
