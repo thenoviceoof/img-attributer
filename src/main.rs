@@ -1,29 +1,57 @@
+use clap::Parser;
 use exif;
 use log::{debug, error, info, warn};
-use std::env;
 use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use stderrlog;
 
+#[derive(Parser)]
+#[command(version, about, long_about = None)]
+struct Cli {
+    path: std::path::PathBuf,
+    #[arg(short, long)]
+    relative_paths: Option<bool>,
+    #[arg(short, long)]
+    absolute_paths: Option<bool>,
+    #[arg(short, action = clap::ArgAction::Count)]
+    verbosity: u8,
+}
+
 fn main() {
-    // TODO: use a proper command line library.
-    // TODO: consume relative/absolute symlink switch.
-    // TODO: consume verbosity switch.
-    // Parse command line switches.
-    let args: Vec<String> = env::args().collect();
-    assert!(args.len() == 2);
-    let directory = Path::new(&args[1]);
+    // Parse args.
+    let args = Cli::parse();
+    let directory = args.path;
 
     // Initialize logging.
     stderrlog::new()
         .module(module_path!())
-        .verbosity(2)
+        .verbosity((args.verbosity + 1) as usize)
         .init()
         .unwrap();
 
+    // Make sure the absolute/relative pathing is xor.
+    let sym_rel = args.relative_paths.unwrap_or(false);
+    let sym_abs = args.absolute_paths.unwrap_or(false);
+    let _symlink_absolute = if sym_rel && sym_abs {
+        panic!("Both the relative and absolute path switches cannot be set.");
+    } else if !sym_rel && !sym_abs {
+        warn!("Neither absolute/relative symlink pathing explicitly requested.");
+        warn!(
+            "Input path is {}, so the output will be as well.",
+            if directory.is_absolute() {
+                "absolute"
+            } else {
+                "relative"
+            }
+        );
+        directory.is_absolute()
+    } else {
+        sym_abs
+    };
+
     // Get all files.
-    let filepaths = fs::read_dir(directory)
+    let filepaths = fs::read_dir(&directory)
         .unwrap()
         .map(|res| res.map(|e| e.path()))
         .collect::<Result<Vec<_>, io::Error>>()
@@ -84,7 +112,7 @@ fn main() {
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = PathBuf::from(directory);
+        let mut new_filepath = PathBuf::from(&directory);
         // Fail if there's no parent.
         assert_eq!(true, new_filepath.pop());
         new_filepath.push(&new_directory);
