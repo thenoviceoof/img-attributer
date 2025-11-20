@@ -1,5 +1,5 @@
 use exif;
-use log::{debug, error, info};
+use log::{debug, error, info, warn};
 use std::env;
 use std::fs;
 use std::io;
@@ -36,20 +36,31 @@ fn main() {
         // includes the full path.
         let filepathbuf = PathBuf::from(&filepath);
 
-        // TODO: Properly error handle this.
-        let file = fs::File::open(&filepathbuf).unwrap();
+        let file = match fs::File::open(&filepathbuf) {
+            Ok(f) => f,
+            Err(err) => {
+                warn!("File {} not found: {err}", filepath.display());
+                continue;
+            }
+        };
         let mut bufreader = std::io::BufReader::new(&file);
         let exifreader = exif::Reader::new();
 
-        // TODO: Properly error handle this.
-        let exiftags = exifreader.read_from_container(&mut bufreader).unwrap();
+        let exiftags = match exifreader.read_from_container(&mut bufreader) {
+            Ok(e) => e,
+            Err(err) => {
+                warn!("No EXIF data found for {}: {err}", filepath.display());
+                continue;
+            }
+        };
 
-        // TODO: Properly error handle this.
-        let model = exiftags
-            .get_field(exif::Tag::Model, exif::In::PRIMARY)
-            .unwrap()
-            .display_value()
-            .to_string();
+        let model = match exiftags.get_field(exif::Tag::Model, exif::In::PRIMARY) {
+            Some(m) => m.display_value().to_string(),
+            None => {
+                warn!("No Model EXIF tag found for {}", filepath.display());
+                continue;
+            }
+        };
         models.insert(model.clone());
         file_model_map.insert(filepathbuf, model);
     }
