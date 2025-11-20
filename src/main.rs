@@ -10,10 +10,10 @@ use stderrlog;
 #[command(version, about, long_about = None)]
 struct Cli {
     path: std::path::PathBuf,
-    #[arg(short, long)]
-    relative_paths: Option<bool>,
-    #[arg(short, long)]
-    absolute_paths: Option<bool>,
+    #[arg(short, long, action)]
+    relative_paths: bool,
+    #[arg(short, long, action)]
+    absolute_paths: bool,
     #[arg(short, action = clap::ArgAction::Count)]
     verbosity: u8,
 }
@@ -31,11 +31,9 @@ fn main() {
         .unwrap();
 
     // Make sure the absolute/relative pathing is xor.
-    let sym_rel = args.relative_paths.unwrap_or(false);
-    let sym_abs = args.absolute_paths.unwrap_or(false);
-    let _symlink_absolute = if sym_rel && sym_abs {
+    let symlink_absolute = if args.relative_paths && args.absolute_paths {
         panic!("Both the relative and absolute path switches cannot be set.");
-    } else if !sym_rel && !sym_abs {
+    } else if !args.relative_paths && !args.absolute_paths {
         warn!("Neither absolute/relative symlink pathing explicitly requested.");
         warn!(
             "Input path is {}, so the output will be as well.",
@@ -47,7 +45,7 @@ fn main() {
         );
         directory.is_absolute()
     } else {
-        sym_abs
+        args.absolute_paths
     };
 
     // Get all files.
@@ -112,7 +110,7 @@ fn main() {
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = PathBuf::from(&directory);
+        let mut new_filepath = PathBuf::from(&directory).canonicalize().unwrap();
         // Fail if there's no parent.
         assert_eq!(true, new_filepath.pop());
         new_filepath.push(&new_directory);
@@ -127,18 +125,24 @@ fn main() {
     info!("Creating softlinks...");
     for (filepath, model) in file_model_map {
         let new_directory = model_directory_map.get(&model).unwrap();
-        let org_filepath = PathBuf::from(&filepath);
+        let org_filepath = if symlink_absolute {
+            PathBuf::from(&filepath).canonicalize().unwrap()
+        } else {
+            let mut buf = PathBuf::from("..");
+            buf.push(&directory.file_name().unwrap());
+            buf.push(&filepath.file_name().unwrap());
+            buf
+        };
 
-        // TODO: define/handle relative path behavior.
-        let mut new_filepath = PathBuf::from(&directory);
-        // Pop off the directory.
+        let mut new_filepath = PathBuf::from(&directory).canonicalize().unwrap();
+        // Pop off the current directory.
         assert_eq!(true, new_filepath.pop());
         new_filepath.push(&new_directory);
         new_filepath.push(&filepath.file_name().unwrap());
         debug!(
             "Symlink {} -> {}",
-            org_filepath.display(),
-            new_filepath.display()
+            new_filepath.display(),
+            org_filepath.display()
         );
 
         match std::os::unix::fs::symlink(org_filepath, new_filepath) {
