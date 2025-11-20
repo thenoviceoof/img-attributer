@@ -8,6 +8,8 @@ use stderrlog;
 
 fn main() {
     // TODO: use a proper command line library.
+    // TODO: consume relative/absolute symlink switch.
+    // TODO: consume verbosity switch.
     // Parse command line switches.
     let args: Vec<String> = env::args().collect();
     assert!(args.len() == 2);
