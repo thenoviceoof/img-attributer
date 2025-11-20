@@ -1,5 +1,6 @@
 [package]
 name = "img-attributer"
+description = "A tool to sort symlinked images into directories based on EXIF data."
 version = "0.1.0"
 edition = "2024"
 
