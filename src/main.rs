@@ -9,11 +9,15 @@ use stderrlog;
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 struct Cli {
+    /// Path to the image directory.
     path: std::path::PathBuf,
-    #[arg(short, long, action)]
-    relative_paths: bool,
-    #[arg(short, long, action)]
+    /// Use absolute paths for the generated symlinks.
+    #[arg(short, long, action, long_help)]
     absolute_paths: bool,
+    /// Use relative paths for the generated symlinks.
+    #[arg(short, long, action, long_help)]
+    relative_paths: bool,
+    /// Increase logging.
     #[arg(short, action = clap::ArgAction::Count)]
     verbosity: u8,
 }
