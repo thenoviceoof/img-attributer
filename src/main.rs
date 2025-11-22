@@ -4,7 +4,7 @@ use log::{debug, info, warn};
 use std::collections::{HashMap, HashSet};
 use std::fs::{create_dir, read_dir};
 use std::io::{BufReader, stdin};
-use std::path::{Path, PathBuf};
+use std::path::{Path, PathBuf, absolute};
 use stderrlog;
 
 #[derive(Parser)]
@@ -84,7 +84,7 @@ fn create_model_directories(
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = std::path::absolute(&source_directory).unwrap();
+        let mut new_filepath = absolute(&source_directory).unwrap();
         // Fail if there's no parent.
         if !new_filepath.pop() {
             return Err(std::io::Error::new(
@@ -106,7 +106,7 @@ fn create_softlink(
     target_directory: &String,
 ) -> Result<(), std::io::Error> {
     let target_filepath = if symlink_absolute {
-        std::path::absolute(&source_filepath).unwrap()
+        absolute(&source_filepath).unwrap()
     } else {
         let mut buf = PathBuf::from("..");
         buf.push(&source_directory.file_name().unwrap());
@@ -114,7 +114,7 @@ fn create_softlink(
         buf
     };
 
-    let mut symlink_filepath = std::path::absolute(&source_directory).unwrap();
+    let mut symlink_filepath = absolute(&source_directory).unwrap();
     // Pop off the current directory.
     assert_eq!(true, symlink_filepath.pop());
     symlink_filepath.push(&target_directory);
