@@ -1,9 +1,9 @@
 use clap::Parser;
 use exif;
-use log::{debug, error, info, warn};
+use log::{debug, info, warn};
 use std::collections::{HashMap, HashSet};
-use std::fs;
-use std::io;
+use std::fs::{create_dir, read_dir};
+use std::io::{BufReader, stdin};
 use std::path::{Path, PathBuf};
 use stderrlog;
 
@@ -11,7 +11,7 @@ use stderrlog;
 #[command(version, about, long_about = None)]
 struct Cli {
     /// Path to the image directory.
-    path: std::path::PathBuf,
+    path: PathBuf,
     /// Use absolute paths for the generated symlinks.
     #[arg(short, long, action, long_help)]
     absolute_paths: bool,
@@ -53,9 +53,9 @@ fn symlink_absolute_check(
 fn read_camera_model_from_image_file(
     filepath: &Path,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    let file = fs::File::open(&filepath)?;
+    let file = std::fs::File::open(&filepath)?;
 
-    let mut bufreader = std::io::BufReader::new(&file);
+    let mut bufreader = BufReader::new(&file);
     let exifreader = exif::Reader::new();
 
     let exiftags = exifreader.read_from_container(&mut bufreader)?;
@@ -77,7 +77,7 @@ fn create_model_directories(
     for model in models {
         println!("Enter directory name to associate with {model}:");
         let mut directory_string = String::new();
-        std::io::stdin()
+        stdin()
             .read_line(&mut directory_string)
             .expect("Invalid string entered!");
         let new_directory = directory_string.trim().to_string();
@@ -93,7 +93,7 @@ fn create_model_directories(
             ));
         }
         new_filepath.push(&new_directory);
-        std::fs::create_dir(&new_filepath)?;
+        create_dir(&new_filepath)?;
         info!("Created directory {}", &new_filepath.display());
     }
     Ok(model_directory_map)
@@ -163,16 +163,16 @@ fn main() {
         symlink_absolute_check(args.absolute_paths, args.relative_paths, &source_directory);
 
     // Get all files.
-    let filepaths = fs::read_dir(&source_directory)
+    let filepaths = read_dir(&source_directory)
         .unwrap()
         .map(|res| res.map(|e| e.path()))
-        .collect::<Result<Vec<_>, io::Error>>()
+        .collect::<Result<Vec<_>, std::io::Error>>()
         .unwrap();
     info!("Reading {} files...", filepaths.len());
 
     // Create a map of filename to camera model.
-    let mut file_model_map = std::collections::HashMap::new();
-    let mut models = std::collections::HashSet::new();
+    let mut file_model_map = HashMap::new();
+    let mut models = HashSet::new();
     for filepath in filepaths {
         // Somewhat counterintuitively, the response from read_dir
         // includes the full path.
