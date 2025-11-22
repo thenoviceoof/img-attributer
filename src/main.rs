@@ -213,3 +213,67 @@ fn main() {
         Err(err) => panic!("Failed to create symlink: {err}"),
     };
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn test_symlink_absolute_check_absolute() {
+        assert_eq!(
+            true,
+            symlink_absolute_check(
+                /* absolute */ true,
+                /* relative */ false,
+                Path::new("/test/")
+            )
+        );
+    }
+
+    #[test]
+    fn test_symlink_absolute_check_relative() {
+        assert_eq!(
+            false,
+            symlink_absolute_check(
+                /* absolute */ false,
+                /* relative */ true,
+                Path::new("/test/")
+            )
+        );
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_symlink_absolute_check_conflict() {
+        symlink_absolute_check(
+            /* absolute */ true,
+            /* relative */ true,
+            Path::new("/test/"),
+        );
+    }
+
+    #[test]
+    fn test_symlink_absolute_check_default_absolute() {
+        assert_eq!(
+            true,
+            symlink_absolute_check(
+                /* absolute */ false,
+                /* relative */ false,
+                Path::new("/test/")
+            )
+        );
+    }
+
+    #[test]
+    fn test_symlink_absolute_check_default_relative() {
+        assert_eq!(
+            false,
+            symlink_absolute_check(
+                /* absolute */ false,
+                /* relative */ true,
+                Path::new("test/")
+            )
+        );
+    }
+}
