@@ -9,3 +9,4 @@ clap = { version = "4.5.53", features = ["derive"] }
 kamadak-exif = "0.6.1"
 log = "0.4.28"
 stderrlog = "0.6.0"
+tempfile = "3.23.0"

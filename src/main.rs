@@ -1,6 +1,6 @@
 use clap::Parser;
 use exif;
-use log::{debug, info, warn};
+use log::{info, warn};
 use std::collections::{HashMap, HashSet};
 use std::fs::{create_dir, read_dir};
 use std::io::{BufReader, stdin};
@@ -99,53 +99,7 @@ fn create_model_directories(
     Ok(model_directory_map)
 }
 
-fn create_softlink(
-    symlink_absolute: bool,
-    source_filepath: &Path,
-    source_directory: &Path,
-    target_directory: &String,
-) -> Result<(), std::io::Error> {
-    let target_filepath = if symlink_absolute {
-        absolute(&source_filepath).unwrap()
-    } else {
-        let mut buf = PathBuf::from("..");
-        buf.push(&source_directory.file_name().unwrap());
-        buf.push(&source_filepath.file_name().unwrap());
-        buf
-    };
-
-    let mut symlink_filepath = absolute(&source_directory).unwrap();
-    // Pop off the current directory.
-    assert_eq!(true, symlink_filepath.pop());
-    symlink_filepath.push(&target_directory);
-    symlink_filepath.push(&source_filepath.file_name().unwrap());
-    debug!(
-        "Symlink {} -> {}",
-        symlink_filepath.display(),
-        target_filepath.display()
-    );
-
-    std::os::unix::fs::symlink(target_filepath, symlink_filepath)?;
-    Ok(())
-}
-
-fn create_softlinks(
-    symlink_absolute: bool,
-    file_model_map: &HashMap<PathBuf, String>,
-    model_directory_map: &HashMap<String, String>,
-    source_directory: &Path,
-) -> Result<(), std::io::Error> {
-    for (source_filepath, model) in file_model_map {
-        let target_directory = model_directory_map.get(model).unwrap();
-        create_softlink(
-            symlink_absolute,
-            &source_filepath,
-            &source_directory,
-            &target_directory,
-        )?;
-    }
-    Ok(())
-}
+mod symlinks;
 
 fn main() {
     // Parse args.
@@ -201,9 +155,9 @@ fn main() {
         }
     };
 
-    // Iterate through the files and create softlinks in the appropriate directory.
-    info!("Creating softlinks...");
-    match create_softlinks(
+    // Iterate through the files and create symlinks in the appropriate directory.
+    info!("Creating symlinks...");
+    match symlinks::create_symlinks(
         symlink_absolute,
         &file_model_map,
         &model_directory_map,
