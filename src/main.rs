@@ -28,7 +28,7 @@ struct Cli {
 fn symlink_absolute_check(
     absolute_path_switch: bool,
     relative_path_switch: bool,
-    source_directory: &Path,
+    original_directory: &Path,
 ) -> bool {
     // Make sure the absolute/relative pathing is xor.
     if absolute_path_switch && relative_path_switch {
@@ -37,13 +37,13 @@ fn symlink_absolute_check(
         warn!("Neither absolute/relative symlink pathing explicitly requested.");
         warn!(
             "Input path is {}, so the output will be as well.",
-            if source_directory.is_absolute() {
+            if original_directory.is_absolute() {
                 "absolute"
             } else {
                 "relative"
             }
         );
-        source_directory.is_absolute()
+        original_directory.is_absolute()
     } else {
         absolute_path_switch
     }
@@ -70,7 +70,7 @@ fn read_camera_model_from_image_file(
 // Prompt the user for directory names, and create the directories.
 fn create_model_directories(
     models: &HashSet<String>,
-    source_directory: &Path,
+    original_directory: &Path,
 ) -> Result<HashMap<String, String>, std::io::Error> {
     // It is possible to
     let mut model_directory_map = HashMap::new();
@@ -84,7 +84,7 @@ fn create_model_directories(
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = absolute(&source_directory).unwrap();
+        let mut new_filepath = absolute(&original_directory).unwrap();
         // Fail if there's no parent.
         if !new_filepath.pop() {
             return Err(std::io::Error::new(
@@ -104,7 +104,7 @@ mod symlinks;
 fn main() {
     // Parse args.
     let args = Cli::parse();
-    let source_directory = args.path;
+    let original_directory = args.path;
 
     // Initialize logging.
     stderrlog::new()
@@ -113,11 +113,14 @@ fn main() {
         .init()
         .unwrap();
 
-    let symlink_absolute =
-        symlink_absolute_check(args.absolute_paths, args.relative_paths, &source_directory);
+    let symlink_absolute = symlink_absolute_check(
+        args.absolute_paths,
+        args.relative_paths,
+        &original_directory,
+    );
 
     // Get all files.
-    let filepaths = read_dir(&source_directory)
+    let filepaths = read_dir(&original_directory)
         .unwrap()
         .map(|res| res.map(|e| e.path()))
         .collect::<Result<Vec<_>, std::io::Error>>()
@@ -148,7 +151,7 @@ fn main() {
     }
 
     // Ask the user to attribute each camera model to a directory name.
-    let model_directory_map = match create_model_directories(&models, &source_directory) {
+    let model_directory_map = match create_model_directories(&models, &original_directory) {
         Ok(map) => map,
         Err(err) => {
             panic!("Failed to create a directory: {err}");
@@ -161,7 +164,7 @@ fn main() {
         symlink_absolute,
         &file_model_map,
         &model_directory_map,
-        &source_directory,
+        &original_directory,
     ) {
         Ok(_) => (),
         Err(err) => panic!("Failed to create symlink: {err}"),
