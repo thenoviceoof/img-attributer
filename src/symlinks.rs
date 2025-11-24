@@ -2,6 +2,13 @@ use log::debug;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf, absolute};
 
+fn get_file_name(path: &Path) -> &str {
+    path.file_name()
+        .expect("Unexpected failure to get path file name.")
+        .to_str()
+        .expect("Unexpected failure to convert path file name to &str.")
+}
+
 fn create_symlink(
     symlink_absolute: bool,
     original_filepath: &Path,
@@ -11,18 +18,13 @@ fn create_symlink(
     let link_target_filepath: PathBuf = if symlink_absolute {
         absolute(&original_filepath).expect("Unexpected failure to canonicalize filepath.")
     } else {
-        let mut buf = PathBuf::from("..");
-        buf.push(
-            &original_directory
-                .file_name()
-                .expect("Unexpected failure to get directory name from path."),
-        );
-        buf.push(
-            &original_filepath
-                .file_name()
-                .expect("Unexpected failure to get file name from path."),
-        );
-        buf
+        [
+            "..",
+            get_file_name(&original_directory),
+            get_file_name(&original_filepath),
+        ]
+        .iter()
+        .collect()
     };
 
     let mut link_filepath = absolute(&original_directory).unwrap();
@@ -77,23 +79,14 @@ mod tests {
         (original_dir, original_filepath, link_dir)
     }
 
-    fn get_tempdir_name(tmp_dir: &TempDir) -> String {
-        String::from(
-            tmp_dir
-                .path()
-                .file_name()
-                .expect("Unexpected failure to get tempdir file name.")
-                .to_str()
-                .expect("Unexpected failure to convert tempdir file name to &str."),
-        )
-    }
-
     #[test]
     fn test_create_symlinks_absolute() {
         let (original_dir, original_filepath, link_dir) = set_up_temp_files();
         let file_model_map = HashMap::from([(original_filepath, "model_1".to_string())]);
-        let model_directory_map =
-            HashMap::from([("model_1".to_string(), get_tempdir_name(&link_dir))]);
+        let model_directory_map = HashMap::from([(
+            "model_1".to_string(),
+            String::from(get_file_name(&link_dir.path())),
+        )]);
         let source_directory = original_dir.path().to_path_buf();
         create_symlinks(
             /* symlink_absolute */ true,
@@ -117,8 +110,10 @@ mod tests {
     fn test_create_symlinks_relative() {
         let (original_dir, original_filepath, link_dir) = set_up_temp_files();
         let file_model_map = HashMap::from([(original_filepath, "model_1".to_string())]);
-        let model_directory_map =
-            HashMap::from([("model_1".to_string(), get_tempdir_name(&link_dir))]);
+        let model_directory_map = HashMap::from([(
+            "model_1".to_string(),
+            String::from(get_file_name(&link_dir.path())),
+        )]);
         let source_directory = original_dir.path().to_path_buf();
         create_symlinks(
             /* symlink_absolute */ false,
@@ -128,13 +123,9 @@ mod tests {
         )
         .expect("Unexpected failure to create symlinks!");
 
-        let expected_path: PathBuf = [
-            "..",
-            get_tempdir_name(&original_dir).as_str(),
-            "target_file.txt",
-        ]
-        .iter()
-        .collect();
+        let expected_path: PathBuf = ["..", get_file_name(&original_dir.path()), "target_file.txt"]
+            .iter()
+            .collect();
         let mut test_path = link_dir.path().to_path_buf();
         test_path.push("target_file.txt");
         assert_eq!(
