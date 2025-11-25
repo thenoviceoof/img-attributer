@@ -2,7 +2,7 @@ use exif;
 use log::{info, warn};
 use std::collections::{HashMap, HashSet};
 use std::fs::read_dir;
-use std::io::{self, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 
 // Return whether the output symlinks should be absolute; otherwise
@@ -52,7 +52,17 @@ fn read_camera_model_from_image_file(
 mod directories;
 mod symlinks;
 
-pub fn attribute_images(original_directory: &Path, absolute_paths: bool, relative_paths: bool) {
+pub fn attribute_images<R, W>(
+    reader: R,
+    writer: W,
+    original_directory: &Path,
+    absolute_paths: bool,
+    relative_paths: bool,
+) -> Result<(), std::io::Error>
+where
+    R: BufRead,
+    W: Write,
+{
     let symlink_absolute =
         symlink_absolute_check(absolute_paths, relative_paths, &original_directory);
 
@@ -88,27 +98,19 @@ pub fn attribute_images(original_directory: &Path, absolute_paths: bool, relativ
     }
 
     // Ask the user to attribute each camera model to a directory name.
-    let stdin = io::stdin().lock();
-    let stdout = io::stdout();
     let model_directory_map =
-        match directories::create_model_directories(stdin, stdout, &models, &original_directory) {
-            Ok(map) => map,
-            Err(err) => {
-                panic!("Failed to create a directory: {err}");
-            }
-        };
+        directories::create_model_directories(reader, writer, &models, &original_directory)?;
 
     // Iterate through the files and create symlinks in the appropriate directory.
     info!("Creating symlinks...");
-    match symlinks::create_symlinks(
+    symlinks::create_symlinks(
         symlink_absolute,
         &file_model_map,
         &model_directory_map,
         &original_directory,
-    ) {
-        Ok(_) => (),
-        Err(err) => panic!("Failed to create symlink: {err}"),
-    };
+    )?;
+
+    Ok(())
 }
 
 #[cfg(test)]

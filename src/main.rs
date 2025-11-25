@@ -1,4 +1,5 @@
 use clap::Parser;
+use std::io;
 use std::path::PathBuf;
 use stderrlog;
 
@@ -31,5 +32,16 @@ fn main() {
         .init()
         .unwrap();
 
-    attribute_images(&args.path, args.absolute_paths, args.relative_paths);
+    let stdin = io::stdin().lock();
+    let stdout = io::stdout();
+    match attribute_images(
+        stdin,
+        stdout,
+        &args.path,
+        args.absolute_paths,
+        args.relative_paths,
+    ) {
+        Ok(()) => (),
+        Err(err) => panic!("{err}"),
+    };
 }
