@@ -2,9 +2,9 @@ use clap::Parser;
 use exif;
 use log::{info, warn};
 use std::collections::{HashMap, HashSet};
-use std::fs::{create_dir, read_dir};
-use std::io::{BufReader, stdin};
-use std::path::{Path, PathBuf, absolute};
+use std::fs::read_dir;
+use std::io::{self, BufReader};
+use std::path::{Path, PathBuf};
 use stderrlog;
 
 #[derive(Parser)]
@@ -67,38 +67,7 @@ fn read_camera_model_from_image_file(
         .to_string())
 }
 
-// Prompt the user for directory names, and create the directories.
-fn create_model_directories(
-    models: &HashSet<String>,
-    original_directory: &Path,
-) -> Result<HashMap<String, String>, std::io::Error> {
-    // It is possible to
-    let mut model_directory_map = HashMap::new();
-    for model in models {
-        println!("Enter directory name to associate with {model}:");
-        let mut directory_string = String::new();
-        stdin()
-            .read_line(&mut directory_string)
-            .expect("Invalid string entered!");
-        let new_directory = directory_string.trim().to_string();
-        model_directory_map.insert(model.clone(), new_directory.clone());
-
-        // Create the directory.
-        let mut new_filepath = absolute(&original_directory).unwrap();
-        // Fail if there's no parent.
-        if !new_filepath.pop() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::Other,
-                "Are we at the root? No parent found.",
-            ));
-        }
-        new_filepath.push(&new_directory);
-        create_dir(&new_filepath)?;
-        info!("Created directory {}", &new_filepath.display());
-    }
-    Ok(model_directory_map)
-}
-
+mod directories;
 mod symlinks;
 
 fn main() {
@@ -151,12 +120,15 @@ fn main() {
     }
 
     // Ask the user to attribute each camera model to a directory name.
-    let model_directory_map = match create_model_directories(&models, &original_directory) {
-        Ok(map) => map,
-        Err(err) => {
-            panic!("Failed to create a directory: {err}");
-        }
-    };
+    let stdin = io::stdin().lock();
+    let stdout = io::stdout();
+    let model_directory_map =
+        match directories::create_model_directories(stdin, stdout, &models, &original_directory) {
+            Ok(map) => map,
+            Err(err) => {
+                panic!("Failed to create a directory: {err}");
+            }
+        };
 
     // Iterate through the files and create symlinks in the appropriate directory.
     info!("Creating symlinks...");
