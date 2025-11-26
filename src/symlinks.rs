@@ -2,12 +2,7 @@ use log::debug;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf, absolute};
 
-fn get_file_name(path: &Path) -> &str {
-    path.file_name()
-        .expect("Unexpected failure to get path file name.")
-        .to_str()
-        .expect("Unexpected failure to convert path file name to &str.")
-}
+use crate::common::get_file_name;
 
 fn create_symlink(
     symlink_absolute: bool,
