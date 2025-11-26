@@ -3,7 +3,7 @@ use log::{info, warn};
 use std::collections::{HashMap, HashSet};
 use std::fs::read_dir;
 use std::io::{BufRead, BufReader, Write};
-use std::path::Path;
+use std::path::{Path, absolute};
 
 // Return whether the output symlinks should be absolute; otherwise
 // they will be relative.
@@ -55,7 +55,7 @@ mod symlinks;
 pub fn attribute_images<R, W>(
     reader: R,
     writer: W,
-    original_directory: &Path,
+    raw_original_directory: &Path,
     absolute_paths: bool,
     relative_paths: bool,
 ) -> Result<(), std::io::Error>
@@ -64,7 +64,12 @@ where
     W: Write,
 {
     let symlink_absolute =
-        symlink_absolute_check(absolute_paths, relative_paths, &original_directory);
+        symlink_absolute_check(absolute_paths, relative_paths, &raw_original_directory);
+    // Convert input directory to an absolute path. This way we can
+    // safely pop off parents to get the paths to the sibling
+    // directories.
+    let original_directory = absolute(raw_original_directory)
+        .expect("Unexpected failure to canonicalize input path to directory.");
 
     // Get all files.
     let filepaths = read_dir(&original_directory)
