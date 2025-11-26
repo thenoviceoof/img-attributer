@@ -15,9 +15,11 @@ where
     R: BufRead,
     W: Write,
 {
-    // It is possible to
     let mut model_directory_map = HashMap::new();
-    for model in models {
+    // Sort the models for deterministic behavior, for easier testing.
+    let mut sorted_models = models.into_iter().collect::<Vec<_>>();
+    sorted_models.sort();
+    for model in sorted_models {
         write!(
             &mut writer,
             "Enter directory name to associate with {model}:"
