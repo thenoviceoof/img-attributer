@@ -20,8 +20,9 @@ struct Cli {
 }
 
 use img_attributer::attribute_images;
+mod path_type;
 
-fn main() {
+fn main() -> Result<(), std::io::Error> {
     // Parse args.
     let args = Cli::parse();
 
@@ -32,16 +33,12 @@ fn main() {
         .init()
         .unwrap();
 
+    // Check the arguments.
+    let absolute_paths =
+        path_type::symlink_absolute_check(args.absolute_paths, args.relative_paths, &args.path);
+
     let stdin = io::stdin().lock();
     let stdout = io::stdout();
-    match attribute_images(
-        stdin,
-        stdout,
-        &args.path,
-        args.absolute_paths,
-        args.relative_paths,
-    ) {
-        Ok(()) => (),
-        Err(err) => panic!("{err}"),
-    };
+    attribute_images(stdin, stdout, &args.path, absolute_paths)?;
+    Ok(())
 }

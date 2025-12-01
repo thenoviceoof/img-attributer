@@ -41,7 +41,6 @@ fn happy_path() {
         &mut output,
         original_directory.path(),
         /* absolute_paths */ true,
-        /* relative_paths */ false,
     )
     .expect("Unexpected failure");
 
@@ -105,7 +104,6 @@ fn input_path_cwd() {
         // Point to the cwd.
         Path::new("."),
         /* absolute_paths */ false,
-        /* relative_paths */ false,
     )
     .expect("Unexpected failure");
 
@@ -179,7 +177,6 @@ fn no_exif() {
         &mut output,
         original_directory.path(),
         /* absolute_paths */ true,
-        /* relative_paths */ false,
     )
     .expect("Unexpected failure");
 
