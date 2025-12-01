@@ -11,6 +11,7 @@ fn create_symlink(
     original_directory: &Path,
     link_directory: &String,
 ) -> Result<(), IAError> {
+    assert!(original_directory.is_absolute());
     let link_target_filepath: PathBuf = if symlink_absolute {
         absolute(&original_filepath)?
     } else {
@@ -23,7 +24,7 @@ fn create_symlink(
         .collect()
     };
 
-    let mut link_filepath = absolute(&original_directory)?;
+    let mut link_filepath = original_directory.to_path_buf();
     // Pop off the current directory.
     if !link_filepath.pop() {
         return Err(IAError::PathTooShort);

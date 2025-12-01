@@ -2,7 +2,7 @@ use log::info;
 use std::collections::{HashMap, HashSet};
 use std::fs::create_dir;
 use std::io::{BufRead, Write};
-use std::path::{Path, absolute};
+use std::path::Path;
 
 use crate::error::IAError;
 
@@ -17,6 +17,7 @@ where
     R: BufRead,
     W: Write,
 {
+    assert!(original_directory.is_absolute());
     let mut model_directory_map = HashMap::new();
     // Sort the models for deterministic behavior, for easier testing.
     let mut sorted_models = models.into_iter().collect::<Vec<_>>();
@@ -32,7 +33,7 @@ where
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = absolute(&original_directory)?;
+        let mut new_filepath = original_directory.to_path_buf();
         // Fail if there's no parent.
         if !new_filepath.pop() {
             return Err(IAError::PathTooShort);
