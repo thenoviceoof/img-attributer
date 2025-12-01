@@ -69,15 +69,12 @@ where
     // Convert input directory to an absolute path. This way we can
     // safely pop off parents to get the paths to the sibling
     // directories.
-    let original_directory = absolute(raw_original_directory)
-        .expect("Unexpected failure to canonicalize input path to directory.");
+    let original_directory = absolute(raw_original_directory)?;
 
     // Get all files.
-    let filepaths = read_dir(&original_directory)
-        .unwrap()
+    let filepaths = read_dir(&original_directory)?
         .map(|res| res.map(|e| e.path()))
-        .collect::<Result<Vec<_>, std::io::Error>>()
-        .unwrap();
+        .collect::<Result<Vec<_>, std::io::Error>>()?;
     info!("Reading {} files...", filepaths.len());
 
     // Create a map of filename to camera model.
