@@ -3,24 +3,22 @@ use std::io;
 use std::path::PathBuf;
 use stderrlog;
 
+mod path_type;
+
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 struct Cli {
     /// Path to the image directory.
     path: PathBuf,
-    /// Use absolute paths for the generated symlinks.
-    #[arg(short, long, action, long_help)]
-    absolute_paths: bool,
-    /// Use relative paths for the generated symlinks.
-    #[arg(short, long, action, long_help)]
-    relative_paths: bool,
+    /// Which style of symlink should be created.
+    #[arg(value_enum, short, long, long_help, default_value_t = path_type::PathOptions::Default)]
+    symlink_style: path_type::PathOptions,
     /// Increase logging.
     #[arg(short, action = clap::ArgAction::Count)]
     verbosity: u8,
 }
 
 use img_attributer::attribute_images;
-mod path_type;
 
 fn main() -> Result<(), std::io::Error> {
     // Parse args.
@@ -34,8 +32,7 @@ fn main() -> Result<(), std::io::Error> {
         .unwrap();
 
     // Check the arguments.
-    let absolute_paths =
-        path_type::symlink_absolute_check(args.absolute_paths, args.relative_paths, &args.path);
+    let absolute_paths = path_type::symlink_absolute_check(args.symlink_style, &args.path);
 
     let stdin = io::stdin().lock();
     let stdout = io::stdout();
