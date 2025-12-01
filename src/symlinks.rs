@@ -3,15 +3,16 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf, absolute};
 
 use crate::common::get_file_name;
+use crate::error::IAError;
 
 fn create_symlink(
     symlink_absolute: bool,
     original_filepath: &Path,
     original_directory: &Path,
     link_directory: &String,
-) -> Result<(), std::io::Error> {
+) -> Result<(), IAError> {
     let link_target_filepath: PathBuf = if symlink_absolute {
-        absolute(&original_filepath).expect("Unexpected failure to canonicalize filepath.")
+        absolute(&original_filepath)?
     } else {
         [
             "..",
@@ -22,11 +23,17 @@ fn create_symlink(
         .collect()
     };
 
-    let mut link_filepath = absolute(&original_directory).unwrap();
+    let mut link_filepath = absolute(&original_directory)?;
     // Pop off the current directory.
-    assert_eq!(true, link_filepath.pop());
+    if !link_filepath.pop() {
+        return Err(IAError::PathTooShort);
+    }
     link_filepath.push(&link_directory);
-    link_filepath.push(&original_filepath.file_name().unwrap());
+    link_filepath.push(
+        &original_filepath
+            .file_name()
+            .ok_or(IAError::MissingImageFileName)?,
+    );
     debug!(
         "Symlink {} -> {}",
         link_filepath.display(),
@@ -42,11 +49,11 @@ pub fn create_symlinks(
     file_model_map: &HashMap<PathBuf, String>,
     model_directory_map: &HashMap<String, String>,
     original_directory: &Path,
-) -> Result<(), std::io::Error> {
+) -> Result<(), IAError> {
     for (original_filepath, model) in file_model_map {
         let link_directory = model_directory_map
             .get(model)
-            .expect("Model unexpectedly missing from the model->directory mapping!");
+            .ok_or(IAError::MissingCameraModelFromMap)?;
         create_symlink(
             symlink_absolute,
             &original_filepath,

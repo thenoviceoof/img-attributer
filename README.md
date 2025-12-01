@@ -17,3 +17,7 @@ This tool:
 - Asks the user to assign a name to each model.
 
 - Creates soft links in a directory named for each shooter.
+
+# TODO
+
+- Consider using the `thiserror` or `anyhow` crates for error handling.

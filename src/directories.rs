@@ -4,13 +4,15 @@ use std::fs::create_dir;
 use std::io::{BufRead, Write};
 use std::path::{Path, absolute};
 
+use crate::error::IAError;
+
 // Prompt the user for directory names, and create the directories.
 pub fn create_model_directories<R, W>(
     mut reader: R,
     mut writer: W,
     models: &HashSet<String>,
     original_directory: &Path,
-) -> Result<HashMap<String, String>, std::io::Error>
+) -> Result<HashMap<String, String>, IAError>
 where
     R: BufRead,
     W: Write,
@@ -23,23 +25,17 @@ where
         write!(
             &mut writer,
             "Enter directory name to associate with {model}:"
-        )
-        .expect("Unexpectedly unable to write to stdout.");
+        )?;
         let mut directory_string = String::new();
-        reader
-            .read_line(&mut directory_string)
-            .expect("Invalid string entered!");
+        reader.read_line(&mut directory_string)?;
         let new_directory = directory_string.trim().to_string();
         model_directory_map.insert(model.clone(), new_directory.clone());
 
         // Create the directory.
-        let mut new_filepath = absolute(&original_directory).unwrap();
+        let mut new_filepath = absolute(&original_directory)?;
         // Fail if there's no parent.
         if !new_filepath.pop() {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::Other,
-                "Are we at the root? No parent found.",
-            ));
+            return Err(IAError::PathTooShort);
         }
         new_filepath.push(&new_directory);
         create_dir(&new_filepath)?;

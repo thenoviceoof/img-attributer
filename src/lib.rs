@@ -5,10 +5,10 @@ use std::fs::read_dir;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, absolute};
 
+pub mod error;
+
 /// Read the camera model from an image file's EXIF data.
-fn read_camera_model_from_image_file(
-    filepath: &Path,
-) -> Result<String, Box<dyn std::error::Error>> {
+fn read_camera_model_from_image_file(filepath: &Path) -> Result<String, error::IAError> {
     let file = std::fs::File::open(&filepath)?;
 
     let mut bufreader = BufReader::new(&file);
@@ -18,7 +18,7 @@ fn read_camera_model_from_image_file(
 
     Ok(exiftags
         .get_field(exif::Tag::Model, exif::In::PRIMARY)
-        .ok_or("No Camera Model EXIF tag found")?
+        .ok_or(error::IAError::MissingExifData)?
         .display_value()
         .to_string())
 }
@@ -32,7 +32,7 @@ pub fn attribute_images<R, W>(
     writer: W,
     raw_original_directory: &Path,
     absolute_paths: bool,
-) -> Result<(), std::io::Error>
+) -> Result<(), error::IAError>
 where
     R: BufRead,
     W: Write,

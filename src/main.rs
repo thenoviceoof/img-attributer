@@ -19,8 +19,9 @@ struct Cli {
 }
 
 use img_attributer::attribute_images;
+use img_attributer::error::IAError;
 
-fn main() -> Result<(), std::io::Error> {
+fn main() -> Result<(), IAError> {
     // Parse args.
     let args = Cli::parse();
 
