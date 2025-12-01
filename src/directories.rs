@@ -140,6 +140,4 @@ mod tests {
         create_model_directories(&input[..], &mut output, &models, original_directory.path())
             .expect("Creating directories unexpectedly failed.");
     }
-
-    // TODO: do we need to canonicalize the original directory?
 }
