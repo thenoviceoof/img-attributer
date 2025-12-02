@@ -28,9 +28,9 @@ fn main() -> Result<(), IAError> {
     // Initialize logging.
     stderrlog::new()
         .module(module_path!())
-        .verbosity((args.verbosity + 1) as usize)
+        .verbosity(args.verbosity.saturating_add(1) as usize)
         .init()
-        .unwrap();
+        .expect("Logging failed to initialize.");
 
     // Check the arguments.
     let absolute_paths = path_type::symlink_absolute_check(args.symlink_style, &args.path);
