@@ -33,7 +33,7 @@ fn main() -> Result<(), IAError> {
         .expect("Logging failed to initialize.");
 
     // Check the arguments.
-    let absolute_paths = path_type::symlink_absolute_check(args.symlink_style, &args.path);
+    let absolute_paths = path_type::symlink_absolute_check(&args.symlink_style, &args.path);
 
     let stdin = io::stdin().lock();
     let stdout = io::stdout();
