@@ -4,18 +4,18 @@ use std::path::{Path, PathBuf, absolute};
 
 use crate::error::IAError;
 
-/// Create a symlink in the `link_directory`, which is located next to
-/// the `original_directory`, pointing to the `original_filepath`
-/// (either absolutely or relatively).
+/// Create a symlink in the `link_directory_name`, which is located
+/// next to the `original_directory`, pointing to the
+/// `original_filepath` (either absolutely or relatively).
 fn create_symlink(
     symlink_absolute: bool,
     original_filepath: &Path,
     original_directory: &Path,
-    link_directory: &String,
+    link_directory_name: &str,
 ) -> Result<(), IAError> {
     assert!(original_directory.is_absolute());
     let link_target_filepath: PathBuf = if symlink_absolute {
-        absolute(&original_filepath)?
+        absolute(original_filepath)?
     } else {
         [
             "..",
@@ -39,7 +39,7 @@ fn create_symlink(
     if !link_filepath.pop() {
         return Err(IAError::PathTooShort);
     }
-    link_filepath.push(&link_directory);
+    link_filepath.push(&link_directory_name);
     link_filepath.push(
         &original_filepath
             .file_name()
@@ -65,14 +65,14 @@ pub fn create_symlinks(
     original_directory: &Path,
 ) -> Result<(), IAError> {
     for (original_filepath, model) in file_model_map {
-        let link_directory = model_directory_map
+        let link_directory_name = model_directory_map
             .get(model)
             .ok_or(IAError::MissingCameraModelFromMap)?;
         create_symlink(
             symlink_absolute,
             &original_filepath,
             &original_directory,
-            &link_directory,
+            link_directory_name,
         )?;
     }
     Ok(())
