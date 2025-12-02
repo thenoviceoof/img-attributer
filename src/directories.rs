@@ -93,20 +93,23 @@ mod tests {
 
     // TODO: explicitly check for this?
     #[test]
-    #[should_panic(expected = "File exists")]
     fn test_create_directory_empty_input() {
         let (_container_dir, original_directory) = setup();
         let input = b"\n";
         let mut output = Vec::new();
         let models = HashSet::from(["Test Model".to_string()]);
 
-        create_model_directories(&input[..], &mut output, &models, original_directory.path())
-            .expect("Creating directories unexpectedly failed.");
+        let result =
+            create_model_directories(&input[..], &mut output, &models, original_directory.path());
+        assert!(result.is_err());
+        match result {
+            Err(IAError::Io(err)) => assert!(err.to_string().contains("File exists")),
+            _ => panic!("Unexpected error type!"),
+        }
     }
 
     // TODO: explicitly check for this?
     #[test]
-    #[should_panic(expected = "File exists")]
     fn test_create_directory_original_directory() {
         let (_container_dir, original_directory) = setup();
         let input = [
@@ -121,20 +124,29 @@ mod tests {
         let mut output = Vec::new();
         let models = HashSet::from(["Test Model".to_string()]);
 
-        create_model_directories(&input[..], &mut output, &models, original_directory.path())
-            .expect("Creating directories unexpectedly failed.");
+        let result =
+            create_model_directories(&input[..], &mut output, &models, original_directory.path());
+        assert!(result.is_err());
+        match result {
+            Err(IAError::Io(err)) => assert!(err.to_string().contains("File exists")),
+            _ => panic!("Unexpected error type!"),
+        }
     }
 
     // TODO: explicitly check for this?
     #[test]
-    #[should_panic(expected = "File exists")]
     fn test_create_directory_two_same_directory() {
         let (_container_dir, original_directory) = setup();
         let input = b"test_directory\ntest_directory\n";
         let mut output = Vec::new();
         let models = HashSet::from(["Test Model 1".to_string(), "Test Model 2".to_string()]);
 
-        create_model_directories(&input[..], &mut output, &models, original_directory.path())
-            .expect("Creating directories unexpectedly failed.");
+        let result =
+            create_model_directories(&input[..], &mut output, &models, original_directory.path());
+        assert!(result.is_err());
+        match result {
+            Err(IAError::Io(err)) => assert!(err.to_string().contains("File exists")),
+            _ => panic!("Unexpected error type!"),
+        }
     }
 }
