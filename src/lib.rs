@@ -23,7 +23,6 @@ fn read_camera_model_from_image_file(filepath: &Path) -> Result<String, error::I
         .to_string())
 }
 
-pub mod common;
 mod directories;
 mod symlinks;
 

@@ -2,7 +2,6 @@ use log::debug;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf, absolute};
 
-use crate::common::get_file_name;
 use crate::error::IAError;
 
 /// Create a symlink in the `link_directory`, which is located next to
@@ -20,8 +19,16 @@ fn create_symlink(
     } else {
         [
             "..",
-            get_file_name(&original_directory),
-            get_file_name(&original_filepath),
+            original_directory
+                .file_name()
+                .ok_or(IAError::MissingPathFileName)?
+                .to_str()
+                .ok_or(IAError::PathFileNameNotValidUnicode)?,
+            original_filepath
+                .file_name()
+                .ok_or(IAError::MissingPathFileName)?
+                .to_str()
+                .ok_or(IAError::PathFileNameNotValidUnicode)?,
         ]
         .iter()
         .collect()
@@ -76,6 +83,13 @@ mod tests {
     use super::*;
     use std::fs::{File, read_link};
     use tempfile::TempDir;
+
+    fn get_file_name(path: &Path) -> &str {
+        path.file_name()
+            .expect("Unexpected failure to get path file name.")
+            .to_str()
+            .expect("Unexpected failure to convert path file name to &str.")
+    }
 
     fn set_up_temp_files() -> (TempDir, PathBuf, TempDir) {
         let original_dir = TempDir::with_prefix("test-img-attr_org_")

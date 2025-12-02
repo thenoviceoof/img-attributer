@@ -3,7 +3,13 @@ use std::path::{Path, PathBuf};
 use tempfile::TempDir;
 
 use img_attributer::attribute_images;
-use img_attributer::common::get_file_name;
+
+fn get_file_name(path: &Path) -> &str {
+    path.file_name()
+        .expect("Unexpected failure to get path file name.")
+        .to_str()
+        .expect("Unexpected failure to convert path file name to &str.")
+}
 
 // The container directory is deleted when it goes out of scope,
 // so return it to keep it in scope.

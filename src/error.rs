@@ -5,6 +5,8 @@ pub enum IAError {
     MissingExifData,
     MissingCameraModelFromMap,
     MissingImageFileName,
+    MissingPathFileName,
+    PathFileNameNotValidUnicode,
     PathTooShort,
 }
 
@@ -20,8 +22,12 @@ impl std::fmt::Display for IAError {
             ),
             IAError::MissingImageFileName => write!(
                 f,
-                "path to an image file is missing a file name, highly unexpected!"
+                "path to an image file is missing a file name, highly unexpected!",
             ),
+            IAError::MissingPathFileName => write!(f, "path is missing an expected file name"),
+            IAError::PathFileNameNotValidUnicode => {
+                write!(f, "path has a file name that is not valid unicode")
+            }
             IAError::PathTooShort => write!(
                 f,
                 "cannot pop out to the target directory's parent, are we at the root?"
