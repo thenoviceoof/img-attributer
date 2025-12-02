@@ -27,6 +27,9 @@ pub mod common;
 mod directories;
 mod symlinks;
 
+/// Given a directory, read all the image files with EXIF data and
+/// sort them by camera model into directories, but instead of moving
+/// them, create symlinks to the original file.
 pub fn attribute_images<R, W>(
     reader: R,
     writer: W,

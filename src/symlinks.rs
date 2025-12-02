@@ -5,6 +5,9 @@ use std::path::{Path, PathBuf, absolute};
 use crate::common::get_file_name;
 use crate::error::IAError;
 
+/// Create a symlink in the `link_directory`, which is located next to
+/// the `original_directory`, pointing to the `original_filepath`
+/// (either absolutely or relatively).
 fn create_symlink(
     symlink_absolute: bool,
     original_filepath: &Path,
@@ -45,6 +48,9 @@ fn create_symlink(
     Ok(())
 }
 
+/// Create symlinks pointing to each applicable file in
+/// `original_directory`, with the links located in sibling
+/// directories.
 pub fn create_symlinks(
     symlink_absolute: bool,
     file_model_map: &HashMap<PathBuf, String>,

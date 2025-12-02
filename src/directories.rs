@@ -6,7 +6,15 @@ use std::path::Path;
 
 use crate::error::IAError;
 
-// Prompt the user for directory names, and create the directories.
+/*
+ * An alternative appoarch is to have two separate functions, one to
+ * fully populate the model-directory map and the other to create the
+ * directories. This would be easier to test, but I believe it would
+ * be a worse user experience; why don't we just create the
+ * directories and find out if there's a conflict right away?
+ */
+
+/// Prompt the user for directory names, and create the directories.
 pub fn create_model_directories<R, W>(
     mut reader: R,
     mut writer: W,
