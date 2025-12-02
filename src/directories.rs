@@ -28,12 +28,12 @@ where
     assert!(original_directory.is_absolute());
     let mut model_directory_map = HashMap::new();
     // Sort the models for deterministic behavior, for easier testing.
-    let mut sorted_models = models.into_iter().collect::<Vec<_>>();
+    let mut sorted_models: Vec<_> = models.iter().collect();
     sorted_models.sort();
     for model in sorted_models {
-        write!(
+        writeln!(
             &mut writer,
-            "Enter directory name to associate with {model}:\n"
+            "Enter directory name to associate with {model}:"
         )?;
         let mut directory_string = String::new();
         reader.read_line(&mut directory_string)?;
