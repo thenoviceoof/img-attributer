@@ -53,8 +53,8 @@ fn happy_path() {
     // Check stdout.
     assert_eq!(
         String::from(concat!(
-            "Enter directory name to associate with \"Camera Model 1\":",
-            "Enter directory name to associate with \"Camera Model 2\":"
+            "Enter directory name to associate with \"Camera Model 1\":\n",
+            "Enter directory name to associate with \"Camera Model 2\":\n"
         )),
         String::from_utf8(output).expect("stdout contains non-utf8.")
     );
@@ -116,8 +116,8 @@ fn input_path_cwd() {
     // Check stdout.
     assert_eq!(
         String::from(concat!(
-            "Enter directory name to associate with \"Camera Model 1\":",
-            "Enter directory name to associate with \"Camera Model 2\":"
+            "Enter directory name to associate with \"Camera Model 1\":\n",
+            "Enter directory name to associate with \"Camera Model 2\":\n"
         )),
         String::from_utf8(output).expect("stdout contains non-utf8.")
     );

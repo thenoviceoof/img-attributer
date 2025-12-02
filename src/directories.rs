@@ -33,7 +33,7 @@ where
     for model in sorted_models {
         write!(
             &mut writer,
-            "Enter directory name to associate with {model}:"
+            "Enter directory name to associate with {model}:\n"
         )?;
         let mut directory_string = String::new();
         reader.read_line(&mut directory_string)?;
@@ -86,7 +86,7 @@ mod tests {
         );
         // Check stdout.
         assert_eq!(
-            "Enter directory name to associate with Test Model:",
+            "Enter directory name to associate with Test Model:\n",
             String::from_utf8(output).expect("stdout is unexpectedly not UTF-8.")
         );
         // Check the directory exists.
