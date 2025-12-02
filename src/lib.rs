@@ -1,4 +1,3 @@
-use exif;
 use log::{info, warn};
 use std::collections::{HashMap, HashSet};
 use std::fs::read_dir;
@@ -9,9 +8,9 @@ pub mod error;
 
 /// Read the camera model from an image file's EXIF data.
 fn read_camera_model_from_image_file(filepath: &Path) -> Result<String, error::IAError> {
-    let file = std::fs::File::open(&filepath)?;
+    let file = std::fs::File::open(filepath)?;
 
-    let mut bufreader = BufReader::new(&file);
+    let mut bufreader = BufReader::new(file);
     let exifreader = exif::Reader::new();
 
     let exiftags = exifreader.read_from_container(&mut bufreader)?;
